@@ -1999,8 +1999,19 @@ export default function Boutique() {
           setVue("panier");
           /* Retour systématique au haut de la page : le client reprend la
              lecture du panier / checkout depuis le haut (récapitulatif, étapes),
-             quel que soit le modèle de boutique utilisé. */
-          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+             quel que soit le modèle de boutique utilisé.
+
+             « instant » + neutralisation du scroll-behavior CSS (smooth) :
+             un scroll animé peut être interrompu par le changement de vue. */
+          const html = document.documentElement;
+          const scrollBehavior = html.style.scrollBehavior;
+          html.style.scrollBehavior = "auto";
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+          setTimeout(() => {
+            html.style.scrollBehavior = scrollBehavior;
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          }, 60);
         }}
       />
 
