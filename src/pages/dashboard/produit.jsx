@@ -1,9 +1,10 @@
 import { Tabs } from "@material-tailwind/react";
 import { useEffect, useState } from "react";
-import { CubeIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { CubeIcon, MagnifyingGlassIcon, PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+import Swal from "sweetalert2";
 import Modal from "@/widgets/modal/modal";
 import Toastadd from "@/widgets/toast/toastadd";
-import Droplist from "@/widgets/button/droplist";
+import Modaleditproduit from "@/widgets/modal/modaleditproduit";
 import { Link } from "react-router-dom";
 import { useProductStore } from "@/widgets/store/useproductstore";
 import ProductReminder from "@/widgets/modal/productreminder";
@@ -14,6 +15,7 @@ export function Produit() {
 
   const [products, setProducts] = useState([]);
   const [menuActif, setMenuActif] = useState(null);
+  const [produitEditId, setProduitEditId] = useState(null); // Produit en cours d'édition (modale)
   const [toast, setToast] = useState(false);
   const [loading, setLoading] = useState(true); // Ajout d'un état pour suivre le chargement
   const rep = "Enregistrement effectué avec succès";
@@ -76,6 +78,51 @@ export function Produit() {
   // En cas d'échec de la suppression serveur :
   // restaurer la liste depuis la base.
   const rechargerProduits = () => fetchProducts();
+
+  // Suppression avec confirmation (même flux que le raccourci « ⋮ »).
+  const supprimerProduit = async (id) => {
+    const swal = Swal.mixin({
+      customClass: {
+        confirmButton: "bg-green-800 hover:bg-green-400 text-white font-bold py-2 mx-2 px-4 rounded",
+        cancelButton: "bg-red-800 hover:bg-red-200 text-white font-bold py-2 mx-2 px-4 rounded",
+      },
+      buttonsStyling: false,
+    });
+
+    const result = await swal.fire({
+      title: "Êtes-vous sûr ?",
+      text: "Vous ne pourrez pas annuler cette action !",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Oui, supprimez !",
+      cancelButtonText: "Non, annulez !",
+      reverseButtons: true,
+    });
+    if (!result.isConfirmed) return;
+
+    const filtrer = (liste) => (Array.isArray(liste) ? liste.filter((p) => p.id !== id) : liste);
+    setProducts((prev) => filtrer(prev));
+    if (productsstore.length > 0) setProductsstore(filtrer(productsstore));
+    setMenuActif(null);
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/produit/delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id }),
+      });
+      if (response.ok) {
+        swal.fire({ title: "Supprimé !", text: "La suppression a été effectuée avec succès.", icon: "success" });
+      } else {
+        swal.fire({ title: "Erreur", text: "La suppression a échoué.", icon: "error" });
+        rechargerProduits();
+      }
+    } catch (error) {
+      swal.fire({ title: "Erreur", text: "Une erreur est survenue lors de la connexion au serveur.", icon: "error" });
+      rechargerProduits();
+    }
+  };
 
   // Appel de fetchProducts lors du chargement du composant
   useEffect(() => {
@@ -217,15 +264,23 @@ export function Produit() {
                     </td>
                     <td className="lg-td text-[13px] text-ink-500">{product.date || "—"}</td>
                     <td className="lg-td">
-                      <div className="flex items-center justify-end">
-                        <Droplist
-                          isOpen={menuActif === key}
-                          handleClick={handleClick}
-                          id={key}
-                          idp={product.id}
-                          onDelete={() => removeProduct(product.id)}
-                          onError={rechargerProduits}
-                        />
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          aria-label={`Modifier ${product.nom || product.code_barre || "le produit"}`}
+                          onClick={() => setProduitEditId(product.id)}
+                          className="grid h-8 w-8 place-items-center rounded-lg text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          <PencilSquareIcon className="h-[18px] w-[18px]" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Supprimer ${product.nom || product.code_barre || "le produit"}`}
+                          onClick={() => supprimerProduit(product.id)}
+                          className="grid h-8 w-8 place-items-center rounded-lg text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        >
+                          <TrashIcon className="h-[18px] w-[18px]" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -235,6 +290,8 @@ export function Produit() {
           </div>
         )}
       </section>
+
+      {produitEditId && <Modaleditproduit ProductId={produitEditId} handletoast={handletoast} />}
 
       {toast && <Toastadd reponse={rep} />}
     </div>
