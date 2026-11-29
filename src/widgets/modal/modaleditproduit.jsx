@@ -4,7 +4,7 @@ import ModifieProduit from "../form/modifieproduit";
 import AppModal from "./app-modal";
 
 /* Modale « Modifier le produit » — gabarit partagé. */
-export function Modaleditproduit({ handletoast, ProductId }) {
+export function Modaleditproduit({ handletoast, ProductId, open, onOpenChange }) {
   return (
     <AppModal
       libelle="Modifier le produit"
@@ -13,6 +13,8 @@ export function Modaleditproduit({ handletoast, ProductId }) {
       propsForme={{ handletoast, ProductId: ProductId }}
       taille="xl"
       iconeSeul
+      open={open}
+      onOpenChange={onOpenChange}
     />
   );
 }
@@ -20,6 +22,8 @@ export function Modaleditproduit({ handletoast, ProductId }) {
 Modaleditproduit.propTypes = {
   handletoast: PropTypes.func,
   ProductId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  open: PropTypes.bool,
+  onOpenChange: PropTypes.func,
 };
 
 export default Modaleditproduit;

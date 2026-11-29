@@ -23,8 +23,17 @@ export function AppModal({
   declencheur = true,
   iconeSeul = false,
   propsForme = {},
+  open: openContrôlé,
+  onOpenChange,
 }) {
-  const [open, setOpen] = useState(false);
+  const [openInterne, setOpenInterne] = useState(false);
+  // Mode contrôlé (parent) ou mode interne (défaut) — les pages « détail »
+  // utilisent le mode interne via la valeur par défaut.
+  const open = openContrôlé ?? openInterne;
+  const setOpen = (v) => {
+    setOpenInterne(v);
+    if (typeof onOpenChange === "function") onOpenChange(v);
+  };
 
   const fermer = () => {
     setOpen(false);
@@ -103,6 +112,8 @@ AppModal.propTypes = {
   declencheur: PropTypes.bool,
   iconeSeul: PropTypes.bool,
   propsForme: PropTypes.object,
+  open: PropTypes.bool,
+  onOpenChange: PropTypes.func,
 };
 
 export default AppModal;

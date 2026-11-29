@@ -16,6 +16,7 @@ export function Produit() {
   const [products, setProducts] = useState([]);
   const [menuActif, setMenuActif] = useState(null);
   const [produitEditId, setProduitEditId] = useState(null); // Produit en cours d'édition (modale)
+  const [modaleEditOuverte, setModaleEditOuverte] = useState(false); // Modale d'édition ouverte
   const [toast, setToast] = useState(false);
   const [loading, setLoading] = useState(true); // Ajout d'un état pour suivre le chargement
   const rep = "Enregistrement effectué avec succès";
@@ -291,7 +292,14 @@ export function Produit() {
         )}
       </section>
 
-      {produitEditId && <Modaleditproduit ProductId={produitEditId} handletoast={handletoast} />}
+      {produitEditId && (
+        <Modaleditproduit
+          ProductId={produitEditId}
+          handletoast={handletoast}
+          open={modaleEditOuverte}
+          onOpenChange={setModaleEditOuverte}
+        />
+      )}
 
       {toast && <Toastadd reponse={rep} />}
     </div>
