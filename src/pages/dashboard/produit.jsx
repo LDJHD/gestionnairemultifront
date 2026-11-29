@@ -269,7 +269,12 @@ export function Produit() {
                         <button
                           type="button"
                           aria-label={`Modifier ${product.nom || product.code_barre || "le produit"}`}
-                          onClick={() => setProduitEditId(product.id)}
+                          onClick={() => {
+                            // On monte la modale (via l'id) ET on l'ouvre directement :
+                            // le clic doit à la fois sélectionner le produit et ouvrir la modale.
+                            setProduitEditId(product.id);
+                            setModaleEditOuverte(true);
+                          }}
                           className="grid h-8 w-8 place-items-center rounded-lg text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
                         >
                           <PencilSquareIcon className="h-[18px] w-[18px]" />
@@ -297,7 +302,10 @@ export function Produit() {
           ProductId={produitEditId}
           handletoast={handletoast}
           open={modaleEditOuverte}
-          onOpenChange={setModaleEditOuverte}
+          onOpenChange={(o) => {
+            setModaleEditOuverte(o);
+            if (!o) setProduitEditId(null);
+          }}
         />
       )}
 
