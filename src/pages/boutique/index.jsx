@@ -1997,7 +1997,10 @@ export default function Boutique() {
         onCommander={() => {
           setTiroirOuvert(false);
           setVue("panier");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          /* Retour systématique au haut de la page : le client reprend la
+             lecture du panier / checkout depuis le haut (récapitulatif, étapes),
+             quel que soit le modèle de boutique utilisé. */
+          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
         }}
       />
 
