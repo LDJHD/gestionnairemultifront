@@ -22,6 +22,7 @@ import {
   ArrowLeftIcon,
   CubeIcon,
   DocumentTextIcon,
+  ReceiptPercentIcon,
   ShoppingCartIcon,
 } from "@heroicons/react/24/outline";
 
@@ -136,6 +137,7 @@ function VenteTabContent({ vente }) {
 
 // Composant pour les données "En Stock"
 function FactureTabContent({ facture }) {
+  const pdfDisponible = facture?.pdf_document || facture?.pdf2 || facture?.pdf;
   const handleDownload = (pdfPath) => {
     if (!pdfPath) {
       toast.error("Aucun fichier PDF disponible pour téléchargement.");
@@ -158,7 +160,10 @@ function FactureTabContent({ facture }) {
     return <Squelettes lignes={3} />;
   }
 
-  const sansFacture = !facture.clientnom && !facture.clientifu && !facture.pdf;
+  const sansFacture = !facture.clientnom && !facture.clientifu && !pdfDisponible;
+  const montantAvoir = Number(facture.montant_avoir_calcule || facture.montant_avoir || 0);
+  const disponible = Math.max(0, Number(facture.montant_total || 0) - montantAvoir);
+  const reference = facture.invoice_code || `${facture.invoice_type || "FV"}-${String(facture.id || 0).padStart(5, "0")}`;
 
   return (
     <div className="lg-card overflow-hidden">
@@ -172,14 +177,21 @@ function FactureTabContent({ facture }) {
             <p className="text-[13px] text-ink-500">Document lié à cette vente</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => handleDownload(facture.pdf)}
-          className="lg-btn-primary lg-btn-sm"
-        >
-          <ArrowDownTrayIcon className="h-4 w-4" />
-          Télécharger le PDF
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/dashboard/avoirs" className="lg-btn-neutral lg-btn-sm">
+            <ReceiptPercentIcon className="h-4 w-4" />
+            Gérer les avoirs
+          </Link>
+          <button
+            type="button"
+            onClick={() => handleDownload(pdfDisponible)}
+            className="lg-btn-primary lg-btn-sm"
+            disabled={!pdfDisponible}
+          >
+            <ArrowDownTrayIcon className="h-4 w-4" />
+            Télécharger le PDF
+          </button>
+        </div>
       </div>
 
       {sansFacture ? (
@@ -189,51 +201,79 @@ function FactureTabContent({ facture }) {
           texte="La facture de cette vente n'a pas encore été générée."
         />
       ) : (
-        <div className="grid gap-5 p-5 lg:grid-cols-3">
-          <div className="lg-card-hover p-5 shadow-soft">
-            <div className="flex items-center gap-2.5">
-              <span className="lg-icon-chip h-8 w-8 bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">
-                <CubeIcon className="h-4 w-4" />
-              </span>
-              <p className="text-[13px] font-semibold text-ink-500">Client facturé</p>
+        <>
+          <div className="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="lg-card-hover p-5 shadow-soft">
+              <div className="flex items-center gap-2.5">
+                <span className="lg-icon-chip h-8 w-8 bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">
+                  <CubeIcon className="h-4 w-4" />
+                </span>
+                <p className="text-[13px] font-semibold text-ink-500">Client facturé</p>
+              </div>
+              <p className="mt-3 font-display text-lg font-extrabold text-ink-900">
+                {facture.clientnom} <span className="font-semibold">{facture.clientprenom}</span>
+              </p>
             </div>
-            <p className="mt-3 font-display text-lg font-extrabold text-ink-900">
-              {facture.clientnom} <span className="font-semibold">{facture.clientprenom}</span>
-            </p>
+
+            <div className="lg-card-hover p-5 shadow-soft">
+              <div className="flex items-center gap-2.5">
+                <span className="lg-icon-chip h-8 w-8 bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-100">
+                  <DocumentTextIcon className="h-4 w-4" />
+                </span>
+                <p className="text-[13px] font-semibold text-ink-500">IFU client</p>
+              </div>
+              <p className="mt-3 font-mono text-lg font-bold text-ink-900 tabular">
+                {facture.clientifu || "—"}
+              </p>
+            </div>
+
+            <div className="lg-card-hover p-5 shadow-soft">
+              <div className="flex items-center gap-2.5">
+                <span className="lg-icon-chip h-8 w-8 bg-sky-50 text-sky-600 ring-1 ring-inset ring-sky-100">
+                  <ReceiptPercentIcon className="h-4 w-4" />
+                </span>
+                <p className="text-[13px] font-semibold text-ink-500">Référence</p>
+              </div>
+              <p className="mt-3 text-[15px] font-bold text-ink-900 tabular">{reference}</p>
+              <p className="mt-1 text-[12px] text-ink-400">Total {Number(facture.montant_total || 0).toLocaleString("fr-FR")} F</p>
+            </div>
+
+            <div className="lg-card-hover p-5 shadow-soft">
+              <div className="flex items-center gap-2.5">
+                <span className="lg-icon-chip h-8 w-8 bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
+                  <ReceiptPercentIcon className="h-4 w-4" />
+                </span>
+                <p className="text-[13px] font-semibold text-ink-500">Avoirs / disponible</p>
+              </div>
+              <p className="mt-3 font-display text-lg font-extrabold text-rose-600 tabular">
+                {montantAvoir.toLocaleString("fr-FR")} F
+              </p>
+              <p className="mt-1 text-[12px] text-ink-400">
+                Disponible : {disponible.toLocaleString("fr-FR")} F
+              </p>
+            </div>
           </div>
 
-          <div className="lg-card-hover p-5 shadow-soft">
-            <div className="flex items-center gap-2.5">
-              <span className="lg-icon-chip h-8 w-8 bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-100">
-                <DocumentTextIcon className="h-4 w-4" />
-              </span>
-              <p className="text-[13px] font-semibold text-ink-500">IFU</p>
+          <div className="border-t border-ink-100 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[13px] font-semibold text-ink-700">Fichier de facture</p>
+                <p className="text-[12px] text-ink-400">
+                  {pdfDisponible ? "PDF disponible au téléchargement." : "Aucun PDF disponible."}
+                </p>
+              </div>
+              {pdfDisponible ? (
+                <button
+                  type="button"
+                  onClick={() => handleDownload(pdfDisponible)}
+                  className="text-[13px] font-semibold text-brand-600 underline-offset-2 transition-colors hover:text-brand-800 hover:underline"
+                >
+                  Télécharger ici
+                </button>
+              ) : null}
             </div>
-            <p className="mt-3 font-mono text-lg font-bold text-ink-900 tabular">
-              {facture.clientifu || "—"}
-            </p>
           </div>
-
-          <div className="lg-card-hover p-5 shadow-soft">
-            <div className="flex items-center gap-2.5">
-              <span className="lg-icon-chip h-8 w-8 bg-sky-50 text-sky-600 ring-1 ring-inset ring-sky-100">
-                <ArrowDownTrayIcon className="h-4 w-4" />
-              </span>
-              <p className="text-[13px] font-semibold text-ink-500">Fichier</p>
-            </div>
-            {facture.pdf ? (
-              <button
-                type="button"
-                onClick={() => handleDownload(facture.pdf)}
-                className="mt-3 text-[13px] font-semibold text-brand-600 underline-offset-2 transition-colors hover:text-brand-800 hover:underline"
-              >
-                Télécharger ici
-              </button>
-            ) : (
-              <p className="mt-3 text-[13px] font-semibold text-ink-400">Aucun PDF disponible</p>
-            )}
-          </div>
-        </div>
+        </>
       )}
     </div>
   );

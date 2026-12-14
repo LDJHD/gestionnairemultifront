@@ -16,7 +16,9 @@ import {
   ClipboardDocumentListIcon,
   BanknotesIcon, // Paiements
   Cog6ToothIcon, // Paramètres boutique
+  MegaphoneIcon, // Diffusions WhatsApp
   QrCodeIcon,
+  BellAlertIcon, // Rappels
 } from "@heroicons/react/24/solid";
 
 import { Home, Profile, Tables, Client } from "@/pages/dashboard";
@@ -40,6 +42,9 @@ import Paiements from "./pages/dashboard/paiements";
 import Portefeuille from "./pages/dashboard/portefeuille";
 import Widgets from "./pages/dashboard/widgets";
 import ParametresBoutique from "./pages/dashboard/parametres";
+import Diffusions from "./pages/dashboard/diffusions";
+import Rappels from "./pages/dashboard/rappels";
+import Avoirs from "./pages/dashboard/avoirs";
 import SuperAdmin from "./pages/dashboard/superadmin";
 
 const icon = {
@@ -95,6 +100,12 @@ export const routes = [
         element: <Portefeuille />,
       },
       {
+        icon: <MegaphoneIcon {...icon} />,
+        name: "Diffusions",
+        path: "/diffusions",
+        element: <Diffusions />,
+      },
+      {
         icon: <QrCodeIcon {...icon} />,
         name: "Widgets",
         path: "/widgets",
@@ -145,15 +156,27 @@ export const routes = [
       },
       {
         icon: <ReceiptPercentIcon {...icon} />,
-        name: "Vente",
+        name: "Ventes",
         path: "/vente",
         element: <Vente />,
+      },
+      {
+        icon: <ReceiptPercentIcon {...icon} />,
+        name: "Avoirs",
+        path: "/avoirs",
+        element: <Avoirs />,
       },
       {
         icon: <TruckIcon {...icon} />,
         name: "Fournisseur",
         path: "/fournisseur",
         element: <Fournisseur />,
+      },
+      {
+        icon: <BellAlertIcon {...icon} />,
+        name: "Rappels",
+        path: "/rappels",
+        element: <Rappels />,
       },
       {
         icon: <InformationCircleIcon {...icon} />,

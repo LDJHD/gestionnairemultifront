@@ -15,15 +15,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const isRappel = data && (data.type === 'rappel' || data.sound === true);
   const title = data.title || 'Le Gestionnaire';
   const options = {
     body: data.body || 'Nouvelle notification',
     icon: '/image/logo.png',
     badge: '/image/logo.png',
-    data: { url: data.url || '/dashboard/notifications' },
-    vibrate: [100, 50, 100],
-    tag: 'lg-notification',
+    data: { url: data.url || '/dashboard/notifications', type: data.type || null, rappelId: data.rappelId || null },
+    vibrate: isRappel ? [200, 100, 200, 100, 300] : [100, 50, 100],
+    tag: data.tag || (isRappel ? `lg-rappel-${data.rappelId || 'x'}` : 'lg-notification'),
     renotify: true,
+    requireInteraction: !!isRappel,
+    silent: false,
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });

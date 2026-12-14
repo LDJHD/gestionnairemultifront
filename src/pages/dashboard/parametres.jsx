@@ -489,10 +489,12 @@ export default function ParametresBoutique() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  { v: "classique", label: "Classique", desc: "Hero avec dégradé + catalogue" },
-                  { v: "minimal", label: "Minimal (pro)", desc: "Sans hero, catalogue direct" },
-                  { v: "moderne", label: "Boutique 2 (premium)", desc: "Design moderne, épuré et professionnel" },
-                  { v: "site3", label: "Modèle site 3 — Éditorial premium", desc: "Le plus beau design : hero éditorial, univers, cartes produit raffinées, ivoire & or." },
+                  { v: "classique", label: "Classique", desc: "Hero avec dégradé + catalogue", tons: ["#64748b", "#f1f5f9"] },
+                  { v: "minimal", label: "Minimal (pro)", desc: "Sans hero, catalogue direct", tons: ["#0f172a", "#ffffff"] },
+                  { v: "moderne", label: "Boutique 2 (premium)", desc: "Design moderne, épuré et professionnel", tons: ["#4f46e5", "#10b981"] },
+                  { v: "site3", label: "Modèle site 3 — Éditorial premium", desc: "Le plus beau design : hero éditorial, univers, cartes produit raffinées, ivoire & or.", tons: ["#14110f", "#b8924a", "#faf6ee"] },
+                  { v: "amazon", label: "Modèle Marketplace — Nuit & corail", desc: "Inspiré des grandes places de marché : recherche multi-rayons, offres du moment, notes clients et grille produit dense.", tons: ["#0d3432", "#ff9f73", "#f5f2ec"] },
+                  { v: "alibaba", label: "Modèle Sourcing B2B — Indigo & terracotta", desc: "Inspiré des places de marché de gros : catégories latérales, fournisseurs vérifiés, MOQ et prix dégressifs.", tons: ["#241b4d", "#c96a2b", "#f6f4ef"] },
                 ].map((t) => (
                   <button
                     key={t.v}
@@ -504,8 +506,26 @@ export default function ParametresBoutique() {
                         : "border-ink-200 bg-white hover:border-brand-200"
                     }`}
                   >
-                    <p className="font-display text-[13px] font-bold text-ink-900">{t.label}</p>
+                    <span className="flex items-center justify-between gap-2">
+                      <p className="font-display text-[13px] font-bold text-ink-900">{t.label}</p>
+                      {(params?.template_boutique || "classique") === t.v && (
+                        <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-brand-500 text-white">
+                          <CheckCircleIcon className="h-3.5 w-3.5" />
+                        </span>
+                      )}
+                    </span>
                     <p className="text-[11px] text-ink-500">{t.desc}</p>
+                    {t.tons && (
+                      <span className="mt-2.5 flex gap-1" aria-hidden="true">
+                        {t.tons.map((c) => (
+                          <span
+                            key={c}
+                            className="h-2.5 flex-1 rounded-full ring-1 ring-inset ring-black/5"
+                            style={{ backgroundColor: c }}
+                          />
+                        ))}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>

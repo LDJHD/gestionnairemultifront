@@ -8,6 +8,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { toast } from "react-toastify";
+import { lireEntrepriseIfu } from "@/utils/auth";
 const FacturePrevieww = ({ formData, selectedProducts, onClose }) => {
   const [clientDetails, setClientDetails] = useState(null);
   const [utilisateurs, setutilisateurs] = useState(null);

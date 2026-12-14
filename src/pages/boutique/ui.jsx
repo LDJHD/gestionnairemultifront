@@ -144,26 +144,28 @@ export function TuileVisuel({ produit, api, className = "", taille = "normale" }
         className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/[0.12]"
       />
 
-      {src ? (
+      {/* Repli généré, toujours présent sous la photo : si l'image manque
+          ou casse, les initiales restent visibles au lieu d'une icône « ? ». */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+        <span
+          className={`font-display font-extrabold tracking-tight drop-sm ${ton.sur} ${gros ? "text-6xl" : "text-4xl"}`}
+        >
+          {initiales(produit.nom || produit.categorie || "Article")}
+        </span>
+        <Icone className={`opacity-60 ${ton.sur} ${gros ? "h-9 w-9" : "h-6 w-6"}`} />
+      </div>
+
+      {src && (
         <img
           src={src}
           alt={produit.nom}
           loading="lazy"
           onError={(e) => {
-            // Image absente / URL cassée : on garde le visuel généré.
+            // Image absente / URL cassée : on révèle le visuel généré.
             e.currentTarget.style.display = "none";
           }}
           className="absolute inset-0 h-full w-full object-cover"
         />
-      ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-          <span
-            className={`font-display font-extrabold tracking-tight drop-sm ${ton.sur} ${gros ? "text-6xl" : "text-4xl"}`}
-          >
-            {initiales(produit.nom)}
-          </span>
-          <Icone className={`opacity-60 ${ton.sur} ${gros ? "h-9 w-9" : "h-6 w-6"}`} />
-        </div>
       )}
     </div>
   );

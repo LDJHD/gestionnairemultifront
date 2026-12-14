@@ -9,33 +9,33 @@
    ========================================================================== */
 
 :root {
-  --brand-50: #eef2ff;
-  --brand-100: #e0e7ff;
-  --brand-200: #c7d2fe;
-  --brand-300: #a5b4fc;
-  --brand-400: #818cf8;
-  --brand-500: #6366f1;
-  --brand-600: #4f46e5;
-  --brand-700: #4338ca;
-  --brand-800: #3730a3;
-  --brand-900: #312e81;
-  --brand-950: #1e1b4b;
+  --brand-50: #f0f9f8;
+  --brand-100: #d9f0ee;
+  --brand-200: #b7e1de;
+  --brand-300: #86cbc7;
+  --brand-400: #56aeaa;
+  --brand-500: #3a9391;
+  --brand-600: #2d7678;
+  --brand-700: #286162;
+  --brand-800: #244f51;
+  --brand-900: #224344;
+  --brand-950: #0f2729;
 
-  --accent-500: #10b981;
-  --accent-600: #059669;
+  --accent-500: #4d8a67;
+  --accent-600: #3a6f52;
 
-  --ink-50: #f8fafc;
-  --ink-100: #f1f5f9;
-  --ink-200: #e2e8f0;
-  --ink-300: #cbd5e1;
-  --ink-400: #94a3b8;
-  --ink-500: #64748b;
-  --ink-600: #475569;
-  --ink-700: #334155;
-  --ink-800: #1e293b;
-  --ink-900: #0f172a;
+  --ink-50: #f7f8f7;
+  --ink-100: #f1f3f2;
+  --ink-200: #e4e8e6;
+  --ink-300: #ced6d3;
+  --ink-400: #9aa8a3;
+  --ink-500: #6b7c76;
+  --ink-600: #556461;
+  --ink-700: #3f4d4a;
+  --ink-800: #273331;
+  --ink-900: #162120;
 
-  --surface: #f6f7fb;
+  --surface: #f5f8f7;
   --radius-card: 1.125rem;
 }
 
@@ -47,8 +47,8 @@ html {
 body {
   @apply font-sans text-ink-700 antialiased;
   background-color: var(--surface);
-  background-image: radial-gradient(1100px 560px at 88% -12%, rgb(99 102 241 / 0.12), transparent 62%),
-    radial-gradient(820px 480px at -12% 108%, rgb(16 185 129 / 0.10), transparent 58%);
+  background-image: radial-gradient(1100px 560px at 88% -12%, rgb(58 147 145 / 0.10), transparent 62%),
+    radial-gradient(820px 480px at -12% 108%, rgb(110 167 133 / 0.10), transparent 58%);
   background-attachment: fixed;
 }
 
@@ -175,6 +175,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
     @apply lg-btn text-ink-600 hover:bg-ink-100 hover:text-ink-900;
   }
   .lg-btn-sm { @apply px-3 py-1.5 text-[13px]; }
+  .lg-btn-xs { @apply gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold; }
   .lg-btn-lg { @apply px-6 py-3 text-[15px]; }
 
   /* ---------- Tableaux ---------- */
@@ -510,6 +511,83 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .site3-add:hover {
   background-color: #b8924a !important;
   color: #14110f !important;
+}
+
+/* ==========================================================================
+   MODÈLE MARKETPLACE PREMIUM — vert profond, corail, sable
+   ========================================================================== */
+.boutique-amazon.boutique-page {
+  background: #f5f2ec;
+  color: #16221f;
+}
+.boutique-amazon ::selection {
+  background: rgba(255, 159, 115, 0.38);
+  color: #16221f;
+}
+.boutique-amazon .font-display {
+  letter-spacing: -0.02em;
+}
+/* Palette des composants partagés (panier, checkout, aperçu rapide). */
+.boutique-amazon .bg-boutique-900,
+.boutique-amazon .bg-boutique-950 {
+  background-color: #0d3432 !important;
+}
+.boutique-amazon .bg-boutique-800 { background-color: #134743 !important; }
+.boutique-amazon .bg-boutique-700 { background-color: #1d5a55 !important; }
+.boutique-amazon .bg-boutique-600 { background-color: #ff9f73 !important; }
+.boutique-amazon .bg-boutique-100 { background-color: #f0ebe2 !important; }
+.boutique-amazon .bg-boutique-50 { background-color: #faf8f4 !important; }
+.boutique-amazon .text-boutique-900,
+.boutique-amazon .text-boutique-800 { color: #16221f !important; }
+.boutique-amazon .text-boutique-700,
+.boutique-amazon .text-boutique-600 { color: #66736f !important; }
+.boutique-amazon .text-boutique-100,
+.boutique-amazon .text-boutique-50 { color: #fffaf5 !important; }
+.boutique-amazon .border-boutique-300,
+.boutique-amazon .border-boutique-200 { border-color: #e3ddd3 !important; }
+.boutique-amazon .bg-boutique-deep {
+  background-image: linear-gradient(150deg, #0a2b29 0%, #0d3432 45%, #1d5a55 100%) !important;
+}
+.boutique-amazon .shadow-glow {
+  box-shadow: 0 0 0 1px rgba(255, 159, 115, 0.4), 0 16px 38px -12px rgba(255, 159, 115, 0.55) !important;
+}
+
+/* ==========================================================================
+   MODÈLE SOURCING B2B PREMIUM — indigo profond, terracotta, sable
+   ========================================================================== */
+.boutique-alibaba.boutique-page {
+  background: #f6f4ef;
+  color: #241f33;
+}
+.boutique-alibaba ::selection {
+  background: rgba(201, 106, 43, 0.24);
+  color: #241f33;
+}
+.boutique-alibaba .font-display {
+  letter-spacing: -0.02em;
+}
+.boutique-alibaba .bg-boutique-900,
+.boutique-alibaba .bg-boutique-950 {
+  background-color: #1c1633 !important;
+}
+.boutique-alibaba .bg-boutique-800 { background-color: #2a2049 !important; }
+.boutique-alibaba .bg-boutique-700 { background-color: #38295e !important; }
+.boutique-alibaba .bg-boutique-600 { background-color: #c96a2b !important; }
+.boutique-alibaba .bg-boutique-100 { background-color: #f1ede5 !important; }
+.boutique-alibaba .bg-boutique-50 { background-color: #faf8f4 !important; }
+.boutique-alibaba .text-boutique-900,
+.boutique-alibaba .text-boutique-800 { color: #241f33 !important; }
+.boutique-alibaba .text-boutique-700,
+.boutique-alibaba .text-boutique-600 { color: #6f6a7d !important; }
+.boutique-alibaba .text-boutique-100,
+.boutique-alibaba .text-boutique-50 { color: #fdfbf7 !important; }
+.boutique-alibaba .border-boutique-300,
+.boutique-alibaba .border-boutique-200 { border-color: #e6e2da !important; }
+.boutique-alibaba .bg-boutique-deep {
+  background-image: linear-gradient(120deg, #241b4d 0%, #39266f 48%, #5a3d95 100%) !important;
+}
+.boutique-alibaba .shadow-glow {
+  box-shadow: 0 0 0 1px rgba(201, 106, 43, 0.28), 0 16px 38px -12px rgba(201, 106, 43, 0.5) !important;
 }
 
 

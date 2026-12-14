@@ -11,6 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 import FacturePreview from "@/widgets/facture/facturepreview"; // Composant de prévisualisation
 import axios from "axios";
 import FacturePrevieww from "@/widgets/facture/factureprevieww";
+import { lireEntrepriseIfu } from "@/utils/auth";
 import {
   ArrowPathIcon,
   BanknotesIcon,
@@ -242,7 +243,7 @@ const fetchStockValue = async (id) => {
         cTTC: totalApresRemise,
         cTVA: tva,
         format: formData.format,
-        ifu: selectedclient?.ifu || "",
+        ifu: lireEntrepriseIfu(),
         aib: formData.aib,
         type: "FV",
         client: {

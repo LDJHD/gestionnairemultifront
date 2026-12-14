@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: "Gestionnaire",
         start_url: "/",
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#4f46e5",
+        background_color: "#f5f8f7",
+        theme_color: "#2d7678",
         icons: [
           {
             src: "/image/logo.png",

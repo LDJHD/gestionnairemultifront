@@ -65,6 +65,24 @@ import {
   Site3Trust,
   Site3Univers,
 } from "./site3";
+import {
+  AmazonBandeau,
+  AmazonCatalogue,
+  AmazonFooter,
+  AmazonHeader,
+  AmazonHero,
+  AmazonPromo,
+  AmazonTrust,
+} from "./amazon";
+import {
+  AlibabaBandeau,
+  AlibabaCatalogue,
+  AlibabaFooter,
+  AlibabaHeader,
+  AlibabaHero,
+  AlibabaPromo,
+  AlibabaTrust,
+} from "./alibaba";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -1716,16 +1734,32 @@ export default function Boutique() {
   const { activite, vitrine, paiements } = data;
   const seuil = Number(vitrine?.livraison_gratuite_des || 0);
   const estSite3 = vitrine?.template_boutique === "site3";
+  const estAmazon = vitrine?.template_boutique === "amazon";
+  const estAlibaba = vitrine?.template_boutique === "alibaba";
 
   return (
     <div
       className={`min-h-screen boutique-page font-sans ${
         vitrine?.template_boutique === "moderne" ? "boutique-moderne" : ""
-      } ${estSite3 ? "boutique-site3" : ""}`}
-      style={estSite3 ? { background: "#faf6ee" } : undefined}
+      } ${estSite3 ? "boutique-site3" : ""} ${estAmazon ? "boutique-amazon" : ""} ${
+        estAlibaba ? "boutique-alibaba" : ""
+      }`}
+      style={
+        estSite3
+          ? { background: "#faf6ee" }
+          : estAmazon
+            ? { background: "#f5f2ec" }
+            : estAlibaba
+              ? { background: "#f6f4ef" }
+              : undefined
+      }
     >
       {estSite3 ? (
         <Site3Bandeau activite={activite} vitrine={vitrine} paiements={paiements} />
+      ) : estAmazon ? (
+        <AmazonBandeau activite={activite} vitrine={vitrine} paiements={paiements} />
+      ) : estAlibaba ? (
+        <AlibabaBandeau activite={activite} vitrine={vitrine} paiements={paiements} />
       ) : (
         <BandeauAnnonce activite={activite} vitrine={vitrine} paiements={paiements} />
       )}
@@ -1739,6 +1773,35 @@ export default function Boutique() {
           {estSite3 ? (
             <Site3Header
               activite={activite}
+              recherche={recherche}
+              setRecherche={setRecherche}
+              nombreArticles={nombreArticles}
+              onOuvrirPanier={() =>
+                panier.length ? setTiroirOuvert(true) : toast.info("Votre panier est vide.")
+              }
+              categories={categories}
+              categorieFiltre={categorieFiltre}
+              setCategorieFiltre={setCategorieFiltre}
+            />
+          ) : estAmazon ? (
+            <AmazonHeader
+              activite={activite}
+              vitrine={vitrine}
+              localisation={data?.localisation}
+              recherche={recherche}
+              setRecherche={setRecherche}
+              nombreArticles={nombreArticles}
+              onOuvrirPanier={() =>
+                panier.length ? setTiroirOuvert(true) : toast.info("Votre panier est vide.")
+              }
+              categories={categories}
+              categorieFiltre={categorieFiltre}
+              setCategorieFiltre={setCategorieFiltre}
+            />
+          ) : estAlibaba ? (
+            <AlibabaHeader
+              activite={activite}
+              localisation={data?.localisation}
               recherche={recherche}
               setRecherche={setRecherche}
               nombreArticles={nombreArticles}
@@ -1807,6 +1870,29 @@ export default function Boutique() {
                 panier.length ? setTiroirOuvert(true) : toast.info("Votre panier est vide.")
               }
             />
+          ) : estAmazon ? (
+            <AmazonHeader
+              activite={activite}
+              vitrine={vitrine}
+              localisation={data?.localisation}
+              recherche={recherche}
+              setRecherche={setRecherche}
+              nombreArticles={nombreArticles}
+              onOuvrirPanier={() =>
+                panier.length ? setTiroirOuvert(true) : toast.info("Votre panier est vide.")
+              }
+            />
+          ) : estAlibaba ? (
+            <AlibabaHeader
+              activite={activite}
+              localisation={data?.localisation}
+              recherche={recherche}
+              setRecherche={setRecherche}
+              nombreArticles={nombreArticles}
+              onOuvrirPanier={() =>
+                panier.length ? setTiroirOuvert(true) : toast.info("Votre panier est vide.")
+              }
+            />
           ) : (
             <EnteteVitrine
               activite={activite}
@@ -1855,6 +1941,68 @@ export default function Boutique() {
                 onApercu={setApercu}
                 onAjouter={ajouterAuPanier}
                 ajouteId={ajouteId}
+              />
+            </>
+          ) : estAmazon ? (
+            <>
+              {vitrine?.hero_affiche !== 0 && <AmazonHero data={data} api={API} heroFond={vitrine?.hero_fond} />}
+              <AmazonTrust items={avantages({ vitrine, paiements })} />
+              <AmazonPromo vitrine={vitrine} seuil={seuil} />
+              <AmazonCatalogue
+                produitsAffiches={produitsAffiches}
+                total={produitsFiltres.length}
+                categories={categories}
+                categorieFiltre={categorieFiltre}
+                setCategorieFiltre={setCategorieFiltre}
+                recherche={recherche}
+                setRecherche={setRecherche}
+                tri={tri}
+                setTri={setTri}
+                tris={TRIS}
+                page={page}
+                nbPages={nbPages}
+                allerPage={allerPage}
+                ruptures={ruptures}
+                api={API}
+                onApercu={setApercu}
+                onAjouter={ajouterAuPanier}
+                ajouteId={ajouteId}
+              />
+            </>
+          ) : estAlibaba ? (
+            <>
+              {vitrine?.hero_affiche !== 0 && (
+                <AlibabaHero
+                  data={data}
+                  api={API}
+                  categories={categories}
+                  categorieFiltre={categorieFiltre}
+                  setCategorieFiltre={setCategorieFiltre}
+                  heroFond={vitrine?.hero_fond}
+                />
+              )}
+              <AlibabaTrust items={avantages({ vitrine, paiements })} />
+              <AlibabaPromo vitrine={vitrine} seuil={seuil} />
+              <AlibabaCatalogue
+                produitsAffiches={produitsAffiches}
+                total={produitsFiltres.length}
+                categories={categories}
+                categorieFiltre={categorieFiltre}
+                setCategorieFiltre={setCategorieFiltre}
+                recherche={recherche}
+                setRecherche={setRecherche}
+                tri={tri}
+                setTri={setTri}
+                tris={TRIS}
+                page={page}
+                nbPages={nbPages}
+                allerPage={allerPage}
+                ruptures={ruptures}
+                api={API}
+                onApercu={setApercu}
+                onAjouter={ajouterAuPanier}
+                ajouteId={ajouteId}
+                seuil={seuil}
               />
             </>
           ) : (
@@ -1980,6 +2128,10 @@ export default function Boutique() {
 
       {estSite3 ? (
         <Site3Footer activite={activite} vitrine={vitrine} paiements={paiements} />
+      ) : estAmazon ? (
+        <AmazonFooter activite={activite} vitrine={vitrine} paiements={paiements} localisation={data?.localisation} />
+      ) : estAlibaba ? (
+        <AlibabaFooter activite={activite} vitrine={vitrine} paiements={paiements} localisation={data?.localisation} />
       ) : (
         <PiedVitrine activite={activite} vitrine={vitrine} paiements={paiements} />
       )}
