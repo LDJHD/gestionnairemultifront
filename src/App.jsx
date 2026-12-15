@@ -11,9 +11,11 @@ import Boutique from "./pages/boutique";
 import BoutiqueInterne from "./pages/boutique/interne";
 import WidgetView from "./pages/widget";import SuiviCommande from "./pages/boutique/suivi";
 import PaiementRetour from "./pages/boutique/paiement-retour";
+import LiveClient from "./pages/live";
+import LiveResetPassword from "./pages/live/reset-password";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import AssistantIA from "@/components/AssistantIA";
-import PushPrompt from "@/components/PushPrompt";
+import ReminderAlarm from "@/components/ReminderAlarm";
 
 function App() {
   return (
@@ -36,11 +38,15 @@ function App() {
       <Route path="/commande/suivi" element={<SuiviCommande />} />
       <Route path="/paiement/retour" element={<PaiementRetour />} />
 
+      {/* Application Live — lien personnalisé par entreprise (clients externes) */}
+      <Route path="/live/:token/reinitialiser-mot-de-passe" element={<LiveResetPassword />} />
+      <Route path="/live/:token" element={<LiveClient />} />
+
       <Route path="*" element={<Navigate to="/dashboard/home" replace />} />
       <Route path="/" element={<Navigate to="/auth/sign-in" replace />} />
       </Routes>
       <AssistantIA />
-      <PushPrompt />
+      <ReminderAlarm />
     </ErrorBoundary>
   );
 }

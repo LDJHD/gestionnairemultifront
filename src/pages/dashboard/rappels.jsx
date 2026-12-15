@@ -4,13 +4,23 @@ import { toast } from "react-toastify";
 import {
   BellAlertIcon,
   CalendarDaysIcon,
+  CheckCircleIcon,
   ClockIcon,
+  ExclamationTriangleIcon,
   PencilSquareIcon,
   PlusIcon,
+  SpeakerWaveIcon,
   TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { BellAlertIcon as BellSolid } from "@heroicons/react/24/solid";
+import {
+  getPushEtat,
+  pushSupporte,
+  subscribeToPush,
+  unsubscribeFromPush,
+} from "@/utils/pushNotifications";
+import { jouerSonRappel } from "@/utils/rappelSon";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -72,6 +82,13 @@ export default function Rappels() {
   const [enregistrement, setEnregistrement] = useState(false);
   const [form, setForm] = useState(VIDE);
   const [editionId, setEditionId] = useState(null);
+  const [push, setPush] = useState({
+    chargement: true,
+    support: true,
+    permission: "default",
+    abonne: false,
+  });
+  const [pushBusy, setPushBusy] = useState(false);
 
   const charger = useCallback(async () => {
     try {
@@ -89,6 +106,60 @@ export default function Rappels() {
     const t = setInterval(charger, 30000); // rafraîchit l'état (envoyé/en attente)
     return () => clearInterval(t);
   }, [charger]);
+
+  const rafraichirPush = useCallback(async () => {
+    if (!pushSupporte()) {
+      setPush({ chargement: false, support: false, permission: "unsupported", abonne: false });
+      return;
+    }
+    try {
+      const etat = await getPushEtat();
+      setPush({ chargement: false, ...etat });
+    } catch {
+      setPush((p) => ({ ...p, chargement: false }));
+    }
+  }, []);
+
+  useEffect(() => {
+    rafraichirPush();
+    window.addEventListener("lg-push-updated", rafraichirPush);
+    return () => window.removeEventListener("lg-push-updated", rafraichirPush);
+  }, [rafraichirPush]);
+
+  const activerPush = async () => {
+    setPushBusy(true);
+    try {
+      const resultat = await subscribeToPush();
+      if (resultat.ok) {
+        toast.success("Notifications push activées : l'alarme sonnera même hors application.");
+      } else {
+        toast.error(resultat.message || "Permission refusée.");
+      }
+      await rafraichirPush();
+    } catch (e) {
+      toast.error(e.message || "Impossible d'activer les notifications push.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const desactiverPush = async () => {
+    setPushBusy(true);
+    try {
+      await unsubscribeFromPush();
+      toast.success("Notifications push désactivées sur cet appareil.");
+      await rafraichirPush();
+    } catch (e) {
+      toast.error(e.message || "Impossible de désactiver les notifications push.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const testerSon = () => {
+    jouerSonRappel({ force: true });
+    toast.info("Son de rappel joué.");
+  };
 
   const aVenir = useMemo(() => rappels.filter((r) => r.statut === "EN_ATTENTE"), [rappels]);
   const passes = useMemo(() => rappels.filter((r) => r.statut !== "EN_ATTENTE"), [rappels]);
@@ -197,13 +268,77 @@ export default function Rappels() {
           <p className="text-[13px] font-semibold text-brand-600">Organisation</p>
           <h1 className="lg-page-title">Rappels</h1>
           <p className="lg-page-sub">
-            Programmez un rappel : vous recevrez une notification dans l'application et un e-mail à l'heure choisie.
+            Programmez un rappel : une alarme sonore s'affichera dans l'application, avec notification push et e-mail à l'heure choisie.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="lg-badge-brand">{aVenir.length} à venir</span>
         </div>
       </header>
+
+      <section className="lg-card border-brand-100 bg-brand-50/40 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span
+              className={`lg-icon-chip h-10 w-10 ring-1 ring-inset ${
+                push.abonne
+                  ? "bg-emerald-50 text-emerald-600 ring-emerald-100"
+                  : push.permission === "denied" || !push.support
+                    ? "bg-amber-50 text-amber-600 ring-amber-100"
+                    : "bg-brand-50 text-brand-600 ring-brand-100"
+              }`}
+            >
+              {push.abonne ? (
+                <CheckCircleIcon className="h-5 w-5" />
+              ) : push.permission === "denied" || !push.support ? (
+                <ExclamationTriangleIcon className="h-5 w-5" />
+              ) : (
+                <BellAlertIcon className="h-5 w-5" />
+              )}
+            </span>
+            <div>
+              <p className="font-display text-[14px] font-extrabold text-ink-900">
+                {push.abonne ? "Alarme hors application activée" : "Alarme hors application"}
+              </p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-ink-600">
+                {!push.support
+                  ? "Ce navigateur ne gère pas les notifications push. L'e-mail reste envoyé à l'heure du rappel."
+                  : push.permission === "denied"
+                    ? "Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur (icône cadenas), puis rechargez la page."
+                    : push.abonne
+                      ? "Le son et la notification système seront envoyés même si l'application est fermée."
+                      : "Activez les notifications pour recevoir le son et l'alerte système même application fermée."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button type="button" onClick={testerSon} className="lg-btn-ghost lg-btn-sm">
+              <SpeakerWaveIcon className="h-4 w-4" />
+              Tester le son
+            </button>
+            {push.abonne ? (
+              <button
+                type="button"
+                onClick={desactiverPush}
+                disabled={pushBusy}
+                className="lg-btn-neutral lg-btn-sm"
+              >
+                Désactiver
+              </button>
+            ) : push.support && push.permission !== "denied" ? (
+              <button
+                type="button"
+                onClick={activerPush}
+                disabled={pushBusy || push.chargement}
+                className="lg-btn-primary lg-btn-sm"
+              >
+                {pushBusy ? "Activation..." : "Activer les notifications"}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section className="lg-card p-5">
@@ -366,7 +501,7 @@ export default function Rappels() {
       <div className="lg-card border-brand-100 bg-brand-50/40 p-4">
         <p className="text-[13px] font-semibold text-ink-800">Comment ça marche</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-600">
-          À la date et l'heure choisies, le rappel crée une notification dans l'application, envoie une notification push (si activée) et envoie un e-mail. Pour recevoir les notifications hors application, activez les notifications push dans le navigateur.
+          À la date et l'heure choisies, le rappel affiche une alarme en modal avec un son dans l'application, envoie une notification push (si activée) et un e-mail. Pour recevoir le son et l'alerte système même application fermée, activez les notifications push sur cet appareil.
         </p>
       </div>
     </div>

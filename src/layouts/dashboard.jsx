@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { useMaterialTailwindController } from "@/context";
 import { Sidenav, DashboardNavbar, Configurator, Footer } from "@/widgets/layout";
 import routes from "@/routes";
+import PushPrompt from "@/components/PushPrompt";
 
 /* ===========================================================================
    « LE GESTIONNAIRE » — LAYOUT BACK-OFFICE
@@ -39,6 +40,7 @@ export function Dashboard() {
           </div>
         </main>
       </div>
+      <PushPrompt />
     </div>
   );
 }

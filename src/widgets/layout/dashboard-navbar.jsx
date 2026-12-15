@@ -27,11 +27,10 @@ import {
   setOpenSidenav,
 } from "@/context";
 import { toast } from "react-toastify";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useProductStore } from "@/widgets/store/useproductstore";
 import { useventeStore } from "@/widgets/store/useventestore";
-import { estNotificationRappel, jouerSonRappel } from "@/utils/rappelSon";
 
 // ===========================================================================
 // « LE GESTIONNAIRE » — NAVBAR responsive
@@ -84,8 +83,6 @@ export function DashboardNavbar() {
   const [notifications, setNotifications] = useState([]);
   const [nonLues, setNonLues] = useState(0);
   const [commandesNouvelles, setCommandesNouvelles] = useState(0);
-  const rappelsVusRef = useRef(new Set());
-  const premierChargementNotifRef = useRef(true);
 
   const [controller, dispatch] = useMaterialTailwindController();
   const { openSidenav, fixedNavbar, transparentNavbar } = controller;
@@ -222,22 +219,6 @@ export function DashboardNavbar() {
         const list = data.notifications || [];
         setNotifications(list.slice(0, 5));
         setNonLues(data.nombreNonLu || 0);
-
-        // Son de rappel in-app : quand une nouvelle notification de rappel non lue arrive.
-        const rappelsNonLus = list.filter((n) => Number(n.lu) === 0 && estNotificationRappel(n));
-        if (premierChargementNotifRef.current) {
-          rappelsNonLus.forEach((n) => rappelsVusRef.current.add(n.id));
-          premierChargementNotifRef.current = false;
-        } else {
-          let nouveau = false;
-          rappelsNonLus.forEach((n) => {
-            if (!rappelsVusRef.current.has(n.id)) {
-              rappelsVusRef.current.add(n.id);
-              nouveau = true;
-            }
-          });
-          if (nouveau) jouerSonRappel();
-        }
       }
     } catch (error) {
       /* silencieux */
@@ -260,13 +241,17 @@ export function DashboardNavbar() {
 
   useEffect(() => {
     if (!token) return undefined;
-    fetchNotifications();
-    fetchCommandes();
-    const interval = setInterval(() => {
+    const rafraichir = () => {
       fetchNotifications();
       fetchCommandes();
-    }, 45_000);
-    return () => clearInterval(interval);
+    };
+    rafraichir();
+    const interval = setInterval(rafraichir, 20_000);
+    window.addEventListener("lg-notification-updated", rafraichir);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("lg-notification-updated", rafraichir);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 

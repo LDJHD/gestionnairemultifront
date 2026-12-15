@@ -19,6 +19,7 @@ import {
   MegaphoneIcon, // Diffusions WhatsApp
   QrCodeIcon,
   BellAlertIcon, // Rappels
+  SignalIcon, // Live
 } from "@heroicons/react/24/solid";
 
 import { Home, Profile, Tables, Client } from "@/pages/dashboard";
@@ -46,6 +47,7 @@ import Diffusions from "./pages/dashboard/diffusions";
 import Rappels from "./pages/dashboard/rappels";
 import Avoirs from "./pages/dashboard/avoirs";
 import SuperAdmin from "./pages/dashboard/superadmin";
+import Live from "./pages/dashboard/live";
 
 const icon = {
   className: "w-5 h-5 text-inherit",
@@ -104,6 +106,12 @@ export const routes = [
         name: "Diffusions",
         path: "/diffusions",
         element: <Diffusions />,
+      },
+      {
+        icon: <SignalIcon {...icon} />,
+        name: "Live",
+        path: "/live",
+        element: <Live />,
       },
       {
         icon: <QrCodeIcon {...icon} />,
