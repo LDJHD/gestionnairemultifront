@@ -126,9 +126,10 @@ function CarteDepotMobile({ depot, devise, onVoirPreuve }) {
             target="_blank"
             rel="noopener noreferrer"
             className="lg-btn-accent w-full sm:w-auto"
+            title={`Contacter ${nom} sur WhatsApp`}
           >
             <ChatBubbleLeftRightIcon className="h-4 w-4" />
-            WhatsApp
+            Contacter WhatsApp
           </a>
         ) : null}
       </div>
@@ -700,15 +701,31 @@ export default function Live() {
                             <span className="lg-badge-accent">Reçu</span>
                           </div>
                         </td>
-                        <td className="lg-td text-right">
-                          <button
-                            type="button"
-                            onClick={() => setDepotSelectionne(depot)}
-                            className="lg-btn-soft lg-btn-sm"
-                          >
-                            <PhotoIcon className="h-4 w-4" />
-                            Voir la preuve
-                          </button>
+                        <td className="lg-td">
+                          <div className="flex flex-col items-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setDepotSelectionne(depot)}
+                              className="lg-btn-soft lg-btn-sm w-full justify-center whitespace-nowrap"
+                            >
+                              <PhotoIcon className="h-4 w-4" />
+                              Voir la preuve
+                            </button>
+                            {whatsapp ? (
+                              <a
+                                href={whatsapp}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap text-emerald-700 ring-1 ring-inset ring-emerald-200 transition hover:bg-emerald-100"
+                                title={`Contacter ${nom} sur WhatsApp`}
+                              >
+                                <ChatBubbleLeftRightIcon className="h-3.5 w-3.5" />
+                                Contacter WhatsApp
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-ink-400">WhatsApp indisponible</span>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
