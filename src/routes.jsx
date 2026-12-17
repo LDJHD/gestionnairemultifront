@@ -48,6 +48,7 @@ import Rappels from "./pages/dashboard/rappels";
 import Avoirs from "./pages/dashboard/avoirs";
 import SuperAdmin from "./pages/dashboard/superadmin";
 import Live from "./pages/dashboard/live";
+import Publicites from "./pages/dashboard/publicites";
 
 const icon = {
   className: "w-5 h-5 text-inherit",
@@ -112,6 +113,12 @@ export const routes = [
         name: "Live",
         path: "/live",
         element: <Live />,
+      },
+      {
+        icon: <MegaphoneIcon {...icon} />,
+        name: "Publicités",
+        path: "/publicites",
+        element: <Publicites />,
       },
       {
         icon: <QrCodeIcon {...icon} />,

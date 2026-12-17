@@ -19,6 +19,7 @@
  * Les règles métier (stock, paiement, livraison) restent dans index.jsx.
  * =========================================================================== */
 
+import { createContext, useContext } from "react";
 import {
   BanknotesIcon,
   BeakerIcon,
@@ -90,6 +91,13 @@ export function tonCategorie(categorie) {
   return { ...TONS[hash(nom) % TONS.length], icone: trouve ? trouve[1] : ShoppingBagIcon };
 }
 
+/** Palette des visuels générés imposée par le modèle de vitrine actif
+ *  (null = teintes par défaut). Fournie une seule fois à la racine de la page. */
+export const TonsVitrineContext = createContext(null);
+
+/** Un nom qui n'est qu'un code (« 600966160352 ») n'a pas d'initiales lisibles. */
+const estCode = (texte) => /^[\d\s\-_.]{4,}$/.test(String(texte || "").trim());
+
 /** Initiales affichées sur le visuel généré (2 lettres maximum). */
 function initiales(nom) {
   const mots = String(nom || "")
@@ -116,8 +124,15 @@ export function urlImage(produit, api) {
  * — sinon dégradé teinté par catégorie + grandes initiales + trame pointillée
  *   et pastille d'icône. Rendu volontairement « dessiné » plutôt que vide.
  */
-export function TuileVisuel({ produit, api, className = "", taille = "normale" }) {
-  const ton = tonCategorie(produit.categorie);
+export function TuileVisuel({ produit, api, className = "", taille = "normale", tons: tonsProp = null }) {
+  // `tons` : palette propre à un modèle de vitrine (ex. éditorial ivoire/or).
+  const tonsContexte = useContext(TonsVitrineContext);
+  const tons = tonsProp || tonsContexte;
+  const ton = tons
+    ? { ...tonCategorie(produit.categorie), ...tons[hash((produit.categorie || "").trim()) % tons.length] }
+    : tonCategorie(produit.categorie);
+  const texteInitiales =
+    produit.nom && !estCode(produit.nom) ? produit.nom : produit.categorie || produit.nom || "Article";
   const Icone = ton.icone;
   const src = urlImage(produit, api);
   const gros = taille === "grande";
@@ -150,7 +165,7 @@ export function TuileVisuel({ produit, api, className = "", taille = "normale" }
         <span
           className={`font-display font-extrabold tracking-tight drop-sm ${ton.sur} ${gros ? "text-6xl" : "text-4xl"}`}
         >
-          {initiales(produit.nom || produit.categorie || "Article")}
+          {initiales(texteInitiales)}
         </span>
         <Icone className={`opacity-60 ${ton.sur} ${gros ? "h-9 w-9" : "h-6 w-6"}`} />
       </div>

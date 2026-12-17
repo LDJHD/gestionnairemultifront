@@ -4,8 +4,10 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { TrashIcon } from "@heroicons/react/24/solid";
 import Swal from "sweetalert2";
+import GestionMedias from "@/components/produit/GestionMedias";
 
-export function ModifieProduit({ ProductId, handleformclick }) {
+export function ModifieProduit({ ProductId, handleformclick, onModifie }) {
+  const [envoiMedias, setEnvoiMedias] = useState(false);
   const [formData, setFormData] = useState({
     code_barre: "",
     nom: "",
@@ -106,6 +108,9 @@ export function ModifieProduit({ ProductId, handleformclick }) {
         dateexpi: product.produit.dateexpi ? product.produit.dateexpi.split("T")[0] : "",
         description: product.produit.description || "",
         image: product.produit.image || "",
+        entree_stock: "",
+        // Galerie chargée : seulement maintenant elle devient modifiable (et envoyée).
+        medias: Array.isArray(product.medias) ? product.medias : [],
       });
 
       setSupplements(product.supplements || []);
@@ -142,27 +147,6 @@ export function ModifieProduit({ ProductId, handleformclick }) {
     }
   };
 
-  // Téléversement de la photo produit vers l'API, puis stocke le chemin relatif
-  const uploaderImage = async (e) => {
-    const fichier = e.target.files?.[0];
-    if (!fichier) return;
-    try {
-      const token = localStorage.getItem("token");
-      const fd = new FormData();
-      fd.append("image", fichier);
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/produit/upload-image`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.erreur || "Échec de l'upload");
-      setFormData((prev) => ({ ...prev, image: data.image }));
-      toast.success("Image téléversée !");
-    } catch (err) {
-      toast.error(err.message);
-    }
-  };
 
   // const handleInputChange = (index, field, value) => {
   // setSupplements((prevSupplements) =>
@@ -296,6 +280,10 @@ export function ModifieProduit({ ProductId, handleformclick }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (envoiMedias) {
+      toast.info("Patientez : des photos/vidéos sont encore en cours d'envoi.");
+      return;
+    }
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/produit/updateProduit`, {
@@ -341,6 +329,8 @@ export function ModifieProduit({ ProductId, handleformclick }) {
           }
         }
         toast.success("Produit mis à jour avec succès !", { autoClose: 600 });
+        // Rafraîchir la page appelante (image principale, galerie…)
+        if (typeof onModifie === "function") onModifie();
       } else {
         toast.error("Échec de la mise à jour du produit.");
       }
@@ -668,24 +658,22 @@ export function ModifieProduit({ ProductId, handleformclick }) {
             />
           </div>
 
-          {/* Photo du produit — image et champ empilés en mobile */}
+          {/* Photos et vidéos : image principale + galerie du carrousel */}
           <div className="sm:col-span-2">
-            <label className="lg-label">Photo du produit</label>
-            <div className="photo-ligne flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-              {formData.image && (
-                <img
-                  src={`${import.meta.env.VITE_API_URL}/${formData.image}`}
-                  alt="Photo"
-                  className="mb-1 h-24 w-24 shrink-0 rounded-xl object-cover ring-1 ring-inset ring-ink-200"
-                />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={uploaderImage}
-                className="lg-input min-w-0 flex-1 text-[13px]"
+            {Array.isArray(formData.medias) ? (
+              <GestionMedias
+                medias={formData.medias}
+                setMedias={(maj) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    medias: typeof maj === "function" ? maj(prev.medias || []) : maj,
+                  }))
+                }
+                onEnvoiChange={setEnvoiMedias}
               />
-            </div>
+            ) : (
+              <div className="lg-skeleton h-28 w-full" aria-label="Chargement des photos et vidéos" />
+            )}
           </div>
 
           {/* Enregistrement de stock — quantité puis stock actuel en dessous en mobile */}
@@ -761,8 +749,12 @@ export function ModifieProduit({ ProductId, handleformclick }) {
         </button>
 
         {/* Bouton de soumission */}
-        <button type="submit" className="lg-btn-primary lg-btn-lg mt-4 w-full py-3.5 text-base">
-          Mettre à jour le produit
+        <button
+          type="submit"
+          disabled={envoiMedias}
+          className="lg-btn-primary lg-btn-lg mt-4 w-full py-3.5 text-base"
+        >
+          {envoiMedias ? "Envoi des photos/vidéos…" : "Mettre à jour le produit"}
         </button>
       </form>
     </div>

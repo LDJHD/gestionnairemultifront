@@ -1,4 +1,5 @@
 import { SignalIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
+import PubliciteSlot from "@/components/publicite/PubliciteSlot";
 
 export function MarqueLive({ info, compact = false }) {
   const nom = info?.nom_entreprise || info?.entreprise?.nom || "Votre entreprise";
@@ -20,10 +21,11 @@ export function MarqueLive({ info, compact = false }) {
 }
 
 /** Mise en page auth / réinitialisation : panneau marque + carte formulaire. */
-export function LiveAuthLayout({ info, children }) {
+export function LiveAuthLayout({ info, tokenLien, children }) {
   const nom = info?.nom_entreprise || info?.entreprise?.nom || "Votre entreprise";
+  const sourcePublicites = tokenLien ? { type: "live", token: tokenLien } : null;
   return (
-    <div className="relative min-h-screen overflow-hidden bg-ink-50">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-ink-50">
       <div
         className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl"
         aria-hidden="true"
@@ -37,7 +39,27 @@ export function LiveAuthLayout({ info, children }) {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-4 py-8 sm:px-6 lg:px-8">
+      {/* Emplacement publicitaire — HAUT */}
+      {sourcePublicites ? (
+        <div className="relative z-10">
+          <PubliciteSlot
+            source={sourcePublicites}
+            position="HAUT"
+            conteneurClassName="max-w-6xl px-4 sm:px-6 lg:px-8"
+          />
+        </div>
+      ) : null}
+
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+        {/* Emplacement publicitaire — MILIEU */}
+        {sourcePublicites ? (
+          <PubliciteSlot
+            source={sourcePublicites}
+            position="MILIEU"
+            conteneurClassName="max-w-6xl px-0"
+          />
+        ) : null}
+
         <div className="grid w-full overflow-hidden rounded-[1.75rem] border border-ink-200/80 bg-white shadow-lift lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           {/* Panneau marque */}
           <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-deep p-10 text-white lg:flex">
@@ -108,6 +130,17 @@ export function LiveAuthLayout({ info, children }) {
           </div>
         </div>
       </div>
+
+      {/* Emplacement publicitaire — BAS */}
+      {sourcePublicites ? (
+        <div className="relative z-10">
+          <PubliciteSlot
+            source={sourcePublicites}
+            position="BAS"
+            conteneurClassName="max-w-6xl px-4 sm:px-6 lg:px-8"
+          />
+        </div>
+      ) : null}
 
       <p className="relative px-4 pb-6 text-center text-[12px] text-ink-400">
         Espace Live sécurisé · {nom}

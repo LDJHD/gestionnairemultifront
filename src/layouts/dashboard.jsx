@@ -14,7 +14,7 @@ export function Dashboard() {
   const { sidenavType } = controller;
 
   return (
-    <div className="min-h-screen bg-transparent">
+    <div className="lg-app min-h-screen bg-transparent">
       <Sidenav
         routes={routes}
         brandImg={sidenavType === "dark" ? "/img/logo-ct.png" : "/image/logo.png"}

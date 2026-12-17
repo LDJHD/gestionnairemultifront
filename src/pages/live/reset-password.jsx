@@ -106,7 +106,7 @@ export default function LiveResetPassword() {
   return (
     <>
       <ToastContainer position="top-right" autoClose={3500} />
-      <LiveAuthLayout info={info}>
+      <LiveAuthLayout info={info} tokenLien={tokenLien}>
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-bold tracking-wider text-brand-700 uppercase ring-1 ring-inset ring-brand-100">
             Application Live

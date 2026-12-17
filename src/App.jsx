@@ -17,16 +17,24 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import AssistantIA from "@/components/AssistantIA";
 import ReminderAlarm from "@/components/ReminderAlarm";
 
+/* Pages du back-office affichées hors du layout « Dashboard » (accès direct) :
+   mêmes marges que l'espace gestion + prise en charge du mode sombre. */
+const PageAutonome = ({ children }) => (
+  <div className="lg-app min-h-screen">
+    <main className="mx-auto max-w-8xl px-4 pb-16 sm:px-6 lg:px-8">{children}</main>
+  </div>
+);
+
 function App() {
   return (
     <ErrorBoundary>
       <Routes>
       {/* Espace gestion (socle conservé) */}
       <Route path="/dashboard/*" element={<Dashboard />} />
-      <Route path="/detail/*" element={<Detail />} />
-      <Route path="/operation" element={<Vendre />} />
-      <Route path="/detailproduit/*" element={<Detailproduit />} />
-      <Route path="/detailvente/*" element={<Detailvente />} />
+      <Route path="/detail/*" element={<PageAutonome><Detail /></PageAutonome>} />
+      <Route path="/operation" element={<PageAutonome><Vendre /></PageAutonome>} />
+      <Route path="/detailproduit/*" element={<PageAutonome><Detailproduit /></PageAutonome>} />
+      <Route path="/detailvente/*" element={<PageAutonome><Detailvente /></PageAutonome>} />
       <Route path="/auth/*" element={<Auth />} />
       <Route path="/auth/sign-up" element={<SignUp />} />
       <Route path="/auth/reinitialiser-mot-de-passe" element={<ResetPassword />} />

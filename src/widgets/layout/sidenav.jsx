@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
    =========================================================================== */
 
 function grouperPages(pages) {
-  const enLigne = ["Commandes en ligne", "Livraisons", "Paiements", "Diffusions", "Live", "Paramètres boutique", "Commandes internes"];
+  const enLigne = ["Commandes en ligne", "Livraisons", "Paiements", "Diffusions", "Live", "Publicités", "Paramètres boutique", "Commandes internes"];
   return {
     plateforme: pages.filter((p) => p.name === "Gérer les entreprises"),
     general: pages.filter((p) => ["Dashboard", "Opération de Vente"].includes(p.name)),
@@ -144,6 +144,7 @@ export function Sidenav({ brandImg, routes }) {
             "Paiements",
             "Diffusions",
             "Live",
+            "Publicités",
           ].includes(page.name);
         if (userStatus === "Caissiere") return ["Opération de Vente"].includes(page.name);
         if (userStatus === "Gestionnaire")

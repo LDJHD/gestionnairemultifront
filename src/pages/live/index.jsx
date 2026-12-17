@@ -126,7 +126,7 @@ export default function LiveClient() {
     return (
       <>
         <ToastContainer position="top-right" autoClose={3500} />
-        <LiveAuthLayout info={info}>
+        <LiveAuthLayout info={info} tokenLien={tokenLien}>
           <AuthPanel
             tokenLien={tokenLien}
             info={info}

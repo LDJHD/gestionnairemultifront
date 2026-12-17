@@ -243,9 +243,9 @@ module.exports = withMT({
           "50%": { transform: "translateY(-12px)" },
         },
         pulseRing: {
-          "0%": { boxShadow: "0 0 0 0 rgb(79 70 229 / .45)" },
-          "70%": { boxShadow: "0 0 0 12px rgb(79 70 229 / 0)" },
-          "100%": { boxShadow: "0 0 0 0 rgb(79 70 229 / 0)" },
+          "0%": { boxShadow: "0 0 0 0 rgb(45 118 120 / .45)" },
+          "70%": { boxShadow: "0 0 0 12px rgb(45 118 120 / 0)" },
+          "100%": { boxShadow: "0 0 0 0 rgb(45 118 120 / 0)" },
         },
       },
 

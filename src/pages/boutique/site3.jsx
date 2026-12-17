@@ -40,6 +40,16 @@ const GOLD = "#b8924a";
 const GOLD_LIGHT = "#e6d2a4";
 const LINE = "rgba(20,17,15,0.10)";
 const LINE_LIGHT = "rgba(250,246,238,0.16)";
+
+/* Visuels générés (articles sans photo) : déclinaison ivoire / sable / or /
+   espresso, pour rester dans la charte éditoriale au lieu des pastels génériques. */
+export const TONS_EDITORIAUX = [
+  { from: "from-[#f6efe2]", to: "to-[#e8d9bd]", sur: "text-[#8a6a35]" },
+  { from: "from-[#efe3cc]", to: "to-[#d9c39b]", sur: "text-[#5c4524]" },
+  { from: "from-[#2b241c]", to: "to-[#14110f]", sur: "text-[#e6d2a4]" },
+  { from: "from-[#ebe1d0]", to: "to-[#cdb994]", sur: "text-[#4a3a24]" },
+  { from: "from-[#4a3a24]", to: "to-[#241d14]", sur: "text-[#f3e6c8]" },
+];
 const SERIF = "'Playfair Display', Georgia, 'Times New Roman', serif";
 const SANS = "'Montserrat', 'Inter', system-ui, sans-serif";
 
@@ -279,8 +289,11 @@ export function Site3Hero({ data, api, heroFond = 1 }) {
   /* Un catalogue peut contenir des centaines de références sans photo.
      Le hero privilégie donc les articles réellement illustrés : le rendu
      paraît beaucoup plus « maison » qu'une suite d'initiales générées. */
-  const avecImage = produits.filter((p) => p.image);
-  const sansImage = produits.filter((p) => !p.image);
+  // Même règle que la grille du catalogue : un article sans nom ou sans prix
+  // n'est ni compté ni montré (sinon « 391 références » vs « 390 articles »).
+  const vendables = produits.filter((p) => String(p.nom || "").trim() && Number(p.prix) > 0);
+  const avecImage = vendables.filter((p) => p.image);
+  const sansImage = vendables.filter((p) => !p.image);
   const bases = [...avecImage, ...sansImage];
   const visuels =
     bases.length > 0
@@ -338,7 +351,7 @@ export function Site3Hero({ data, api, heroFond = 1 }) {
             className="mt-6 max-w-md text-[15px] leading-relaxed"
             style={{ fontFamily: SANS, color: sombre ? "rgba(250,246,238,0.72)" : INK_SOFT }}
           >
-            Une sélection pensée pour durer. {produits.length} référence{produits.length > 1 ? "s" : ""},
+            Une sélection pensée pour durer. {vendables.length} référence{vendables.length > 1 ? "s" : ""},
             une livraison soignée et un paiement sécurisé — l&apos;excellence à portée de clic.
           </p>
 
@@ -378,7 +391,7 @@ export function Site3Hero({ data, api, heroFond = 1 }) {
 
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t pt-6" style={{ borderColor: sombre ? LINE_LIGHT : LINE }}>
             {[
-              { v: `+${produits.length}`, l: "Références" },
+              { v: `+${vendables.length}`, l: "Références" },
               { v: vitrine?.livraison_active ? "24–48h" : "Retrait", l: vitrine?.livraison_active ? "Livraison" : "En boutique" },
               { v: seuil > 0 ? fmt(seuil) : "100 %", l: seuil > 0 ? "Livraison offerte" : "Paiement sécurisé" },
             ].map((s) => (
@@ -400,14 +413,14 @@ export function Site3Hero({ data, api, heroFond = 1 }) {
             className="absolute top-0 left-0 h-[240px] w-[190px] -rotate-6 overflow-hidden rounded-[24px] sm:h-[290px] sm:w-[225px]"
             style={{ border: "1px solid rgba(184,146,74,0.45)", boxShadow: "0 40px 80px -42px rgba(0,0,0,0.75)" }}
           >
-            <TuileVisuel produit={visuels[0]} api={api} className="h-full w-full" />
+            <TuileVisuel tons={TONS_EDITORIAUX} produit={visuels[0]} api={api} className="h-full w-full" />
           </div>
 
           <div
             className="absolute top-1/2 left-1/2 h-[330px] w-[270px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[30px] sm:h-[400px] sm:w-[320px]"
             style={{ border: `1px solid ${GOLD}`, boxShadow: "0 56px 110px -46px rgba(0,0,0,0.85)" }}
           >
-            <TuileVisuel produit={visuels[1] || visuels[0]} api={api} taille="grande" className="h-full w-full" />
+            <TuileVisuel tons={TONS_EDITORIAUX} produit={visuels[1] || visuels[0]} api={api} taille="grande" className="h-full w-full" />
             <span
               className="absolute top-3 right-3 rounded-full px-2.5 py-1"
               style={{ backgroundColor: IVORY, color: INK, fontFamily: SANS, fontSize: 8, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase" }}
@@ -420,7 +433,7 @@ export function Site3Hero({ data, api, heroFond = 1 }) {
             className="absolute bottom-0 right-0 h-[250px] w-[200px] rotate-6 overflow-hidden rounded-[24px] sm:h-[300px] sm:w-[248px]"
             style={{ border: "1px solid rgba(184,146,74,0.45)", boxShadow: "0 40px 80px -42px rgba(0,0,0,0.75)" }}
           >
-            <TuileVisuel produit={visuels[2] || visuels[0]} api={api} className="h-full w-full" />
+            <TuileVisuel tons={TONS_EDITORIAUX} produit={visuels[2] || visuels[0]} api={api} className="h-full w-full" />
           </div>
 
           <div
@@ -623,6 +636,7 @@ export function Site3CarteProduit({ produit, api, onApercu, onAjouter, ajoute })
       >
         <div className="relative aspect-[3/4] w-full">
           <TuileVisuel
+            tons={TONS_EDITORIAUX}
             produit={produit}
             api={api}
             className="h-full w-full transition-transform duration-700 group-hover:scale-[1.045]"

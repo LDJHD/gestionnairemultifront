@@ -16,6 +16,7 @@ import {
 import FiltreDepots from "@/components/live/FiltreDepots";
 import PhoneField from "@/components/live/PhoneField";
 import PreuveModal from "@/components/live/PreuveModal";
+import PubliciteSlot from "@/components/publicite/PubliciteSlot";
 import {
   appelLive,
   construireQueryFiltres,
@@ -282,8 +283,17 @@ export default function EspaceClient({
   const aDesFiltres =
     Boolean(filtresAppliques.q) || Boolean(filtresAppliques.date_debut) || Boolean(filtresAppliques.date_fin);
 
+  const sourcePublicites = { type: "live", token: tokenLien };
+
   return (
     <div className="min-h-screen bg-ink-50">
+      {/* Emplacement publicitaire — HAUT */}
+      <PubliciteSlot
+        source={sourcePublicites}
+        position="HAUT"
+        conteneurClassName="max-w-7xl px-4 sm:px-6 lg:px-8"
+      />
+
       {/* En-tête */}
       <header className="sticky top-0 z-30 border-b border-ink-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -323,6 +333,13 @@ export default function EspaceClient({
           </div>
         </div>
       </header>
+
+      {/* Emplacement publicitaire — MILIEU */}
+      <PubliciteSlot
+        source={sourcePublicites}
+        position="MILIEU"
+        conteneurClassName="max-w-7xl px-4 sm:px-6 lg:px-8"
+      />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* Accueil */}
@@ -651,6 +668,14 @@ export default function EspaceClient({
           </div>
         </div>
       </main>
+
+      {/* Emplacement publicitaire — BAS */}
+      <PubliciteSlot
+        source={sourcePublicites}
+        position="BAS"
+        className="pb-6"
+        conteneurClassName="max-w-7xl px-4 sm:px-6 lg:px-8"
+      />
 
       {depotSelectionne ? (
         <PreuveModal

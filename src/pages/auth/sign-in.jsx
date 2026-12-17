@@ -237,7 +237,7 @@ export function SignIn() {
             </div>
 
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => setShowForgot(true)} className="text-[12px] font-medium text-brand-600 hover:underline">Mot de passe oublie ?</button>
+              <button type="button" onClick={() => setShowForgot(true)} className="text-[12px] font-medium text-brand-600 hover:underline">Mot de passe oublié ?</button>
             </div>
             <label className="flex cursor-pointer items-center gap-2.5 select-none">
               <input
@@ -288,7 +288,7 @@ export function SignIn() {
       <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink-900/50 p-4 backdrop-blur-sm">
         <div className="w-full max-w-sm animate-pop-in rounded-3xl border border-ink-200/80 bg-white p-6 shadow-lift">
           <div className="mb-4 flex items-start justify-between">
-            <h2 className="font-display text-lg font-extrabold text-ink-900">Mot de passe oublie</h2>
+            <h2 className="font-display text-lg font-extrabold text-ink-900">Mot de passe oublié</h2>
             <button onClick={() => setShowForgot(false)} aria-label="Fermer" className="grid h-8 w-8 place-items-center rounded-xl text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-900">
               <span className="text-xl leading-none">&times;</span>
             </button>

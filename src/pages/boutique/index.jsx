@@ -53,9 +53,12 @@ import {
   SelecteurQuantite,
   SelecteurTri,
   TuileVisuel,
+  TonsVitrineContext,
   fmt,
 } from "./ui";
+import CarrouselMedias from "@/components/produit/CarrouselMedias";
 import {
+  TONS_EDITORIAUX,
   Site3Bandeau,
   Site3Catalogue,
   Site3Footer,
@@ -83,6 +86,7 @@ import {
   AlibabaPromo,
   AlibabaTrust,
 } from "./alibaba";
+import PubliciteSlot from "@/components/publicite/PubliciteSlot";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -399,7 +403,26 @@ function Pagination({ page, nbPages, allerPage }) {
 /* ===========================================================================
  * 4. APERÇU RAPIDE
  * =========================================================================== */
-function ApercuRapide({ produit, api, onFermer, onAjouter, ajoute }) {
+function ApercuRapide({ produit, api, slug, onFermer, onAjouter, ajoute }) {
+  // Galerie complète (photos + vidéos) chargée à l'ouverture de la fiche :
+  // le catalogue ne transporte que l'image principale.
+  const [medias, setMedias] = useState(null);
+  useEffect(() => {
+    let actif = true;
+    setMedias(null);
+    if (!slug || !produit?.id) {
+      setMedias([]);
+      return undefined;
+    }
+    fetch(`${api}/api/v1/boutique/${encodeURIComponent(slug)}/produit/${produit.id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => actif && setMedias(Array.isArray(d?.medias) ? d.medias : []))
+      .catch(() => actif && setMedias([]));
+    return () => {
+      actif = false;
+    };
+  }, [api, slug, produit?.id]);
+
   useEffect(() => {
     const surTouche = (e) => e.key === "Escape" && onFermer();
     document.addEventListener("keydown", surTouche);
@@ -437,8 +460,21 @@ function ApercuRapide({ produit, api, onFermer, onAjouter, ajoute }) {
 
         <div className="grid sm:grid-cols-2">
           <div className="relative">
-            <TuileVisuel produit={produit} api={api} taille="grande" className="aspect-square w-full sm:h-full sm:min-h-[26rem]" />
-            <PastilleStock produit={produit} className="absolute top-4 left-4" />
+            {medias && medias.length > 0 ? (
+              <CarrouselMedias
+                medias={medias}
+                api={api}
+                classeScene="aspect-square w-full"
+                fondScene="bg-boutique-50"
+                className="text-boutique-900 sm:p-4 sm:pr-0"
+              />
+            ) : (
+              <TuileVisuel produit={produit} api={api} taille="grande" className="aspect-square w-full sm:h-full sm:min-h-[26rem]" />
+            )}
+            <PastilleStock
+              produit={produit}
+              className={`absolute top-4 left-4 z-10 ${medias && medias.length > 0 ? "sm:top-8 sm:left-8" : ""}`}
+            />
           </div>
 
           <div className="flex flex-col p-6 sm:p-8">
@@ -1738,6 +1774,7 @@ export default function Boutique() {
   const estAlibaba = vitrine?.template_boutique === "alibaba";
 
   return (
+    <TonsVitrineContext.Provider value={estSite3 ? TONS_EDITORIAUX : null}>
     <div
       className={`min-h-screen boutique-page font-sans ${
         vitrine?.template_boutique === "moderne" ? "boutique-moderne" : ""
@@ -1754,6 +1791,9 @@ export default function Boutique() {
               : undefined
       }
     >
+      {/* Emplacement publicitaire — HAUT DU SITE */}
+      <PubliciteSlot source={{ type: "boutique", slug }} position="HAUT" />
+
       {estSite3 ? (
         <Site3Bandeau activite={activite} vitrine={vitrine} paiements={paiements} />
       ) : estAmazon ? (
@@ -1908,6 +1948,9 @@ export default function Boutique() {
       )}
 
       <main>
+        {/* Emplacement publicitaire — MILIEU (bannière dans le site) */}
+        <PubliciteSlot source={{ type: "boutique", slug }} position="MILIEU" />
+
         {/* ══════════════ CATALOGUE ══════════════ */}
         {vue === "catalogue" && (
           estSite3 ? (
@@ -2126,6 +2169,9 @@ export default function Boutique() {
         )}
       </main>
 
+      {/* Emplacement publicitaire — BAS (avant le pied de page) */}
+      <PubliciteSlot source={{ type: "boutique", slug }} position="BAS" />
+
       {estSite3 ? (
         <Site3Footer activite={activite} vitrine={vitrine} paiements={paiements} />
       ) : estAmazon ? (
@@ -2172,11 +2218,13 @@ export default function Boutique() {
         <ApercuRapide
           produit={apercu}
           api={API}
+          slug={slug}
           onFermer={() => setApercu(null)}
           onAjouter={ajouterAuPanier}
           ajoute={ajouteId === apercu.id}
         />
       )}
     </div>
+    </TonsVitrineContext.Provider>
   );
 }

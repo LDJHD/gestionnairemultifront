@@ -67,7 +67,7 @@ export default function PushPrompt() {
   };
 
   return (
-    <div className="fixed bottom-24 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-ink-200 bg-white px-4 py-3 shadow-lift">
+    <div className="fixed bottom-24 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-fade-in rounded-2xl border border-ink-200 bg-white px-4 py-3 shadow-lift sm:left-auto sm:right-6 sm:w-[380px] sm:translate-x-0">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">
           <BellIcon className="h-5 w-5" />

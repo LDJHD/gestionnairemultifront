@@ -40,6 +40,8 @@
 }
 
 html {
+  /* Cases à cocher, boutons radio, curseurs : aux couleurs de la marque */
+  accent-color: var(--brand-600);
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
 }
@@ -52,10 +54,33 @@ body {
   background-attachment: fixed;
 }
 
-/* Titres : rendu « display » plus dense et moderne ---------------------- */
+/* Titres : rendu « display » plus dense et moderne ----------------------
+   La couleur est posée dans @layer base (priorité la plus faible) : une
+   classe utilitaire (text-white, text-brand-700…) l'emporte toujours, et
+   un titre placé dans une zone sombre (panneau text-white, mode sombre)
+   HÉRITE de la couleur de sa zone au lieu de rester illisible. */
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: theme("fontFamily.display");
   letter-spacing: -0.022em;
+}
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--ink-900);
+  }
+  :where([class*="text-white"], .dark) :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+  }
+  /* …sauf dans une carte blanche posée sur une zone sombre */
+  :where([class*="text-white"]) :where(.bg-white, .lg-card) :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--ink-900);
+  }
+  .dark :where(.bg-white) :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--ink-900);
+  }
+}
+
+::selection {
+  background: rgb(58 147 145 / 0.22);
   color: var(--ink-900);
 }
 
@@ -344,6 +369,10 @@ h1, h2, h3, h4, h5, h6, .font-display {
   form .grid {
     grid-template-columns: 1fr !important;
   }
+  /* Galerie photos/vidéos du produit : reste en vignettes (3 par ligne) */
+  form .lg-medias-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
   /* Champ large : prend toute la largeur en mobile */
   .col-span-2 {
     grid-column: span 1 / span 1 !important;
@@ -397,48 +426,114 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 /* ==========================================================================
    MODE SOMBRE — INTERFACE (back-office)
+   Palette sombre teintée sarcelle, cohérente avec la marque.
+   Les correspondances d'utilitaires sont limitées à `.lg-app` (racine du
+   back-office) : la vitrine publique et ses thèmes ne sont jamais touchés.
    ========================================================================== */
+:root {
+  --dk-bg: #0b1615;
+  --dk-surface: #12211f;
+  --dk-surface-2: #182b29;
+  --dk-border: #24403c;
+  --dk-text: #e6efed;
+  --dk-muted: #a3b6b1;
+  --dk-subtle: #718a85;
+}
 .dark body {
-  background-color: #0f172a;
-  background-image: none;
-  color: #e2e8f0;
+  background-color: var(--dk-bg);
+  background-image: radial-gradient(1000px 520px at 88% -12%, rgb(58 147 145 / 0.12), transparent 62%);
+  color: var(--dk-text);
 }
 .dark .lg-card {
-  background-color: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
+  background-color: var(--dk-surface);
+  border-color: var(--dk-border);
+  color: var(--dk-text);
 }
 .dark .lg-input,
 .dark .lg-select {
-  background-color: #1e293b;
-  border-color: #475569;
-  color: #e2e8f0;
+  background-color: var(--dk-surface-2);
+  border-color: var(--dk-border);
+  color: var(--dk-text);
 }
-.dark .lg-input::placeholder { color: #64748b; }
-.dark .lg-table :where(thead th) {
-  background-color: #0f172a;
-  border-color: #334155;
-  color: #94a3b8;
+.dark .lg-input::placeholder { color: var(--dk-subtle); }
+.dark .lg-table :where(thead th),
+.dark .lg-th {
+  background-color: var(--dk-surface-2);
+  border-color: var(--dk-border);
+  color: var(--dk-muted);
 }
-.dark .lg-table tbody tr {
-  border-color: #334155;
-}
-.dark .lg-table tbody tr:hover { background-color: rgba(99, 102, 241, 0.08); }
-.dark .lg-td { color: #e2e8f0; }
-.dark .lg-page-title { color: #f1f5f9; }
-.dark .lg-page-sub { color: #94a3b8; }
-.dark .lg-label { color: #cbd5e1; }
+.dark .lg-table tbody tr { border-color: var(--dk-border); }
+.dark .lg-table tbody tr:hover { background-color: rgba(58, 147, 145, 0.10); }
+.dark .lg-td { color: var(--dk-text); }
+.dark .lg-page-title { color: #f3f8f7; }
+.dark .lg-page-sub { color: var(--dk-muted); }
+.dark .lg-label { color: #c9d8d4; }
 .dark .lg-btn-neutral {
-  background-color: #1e293b;
-  color: #e2e8f0;
-  border-color: #475569;
+  background-color: var(--dk-surface-2);
+  color: var(--dk-text);
+  --tw-ring-color: var(--dk-border);
 }
-.dark .lg-btn-neutral:hover { background-color: #334155; }
-.dark .lg-btn-ghost { color: #cbd5e1; }
-.dark .lg-btn-ghost:hover { background-color: #1e293b; color: #f1f5f9; }
-.dark .lg-badge-neutral { background-color: #334155; color: #cbd5e1; border-color: #475569; }
-.dark ::selection { background: rgba(99, 102, 241, 0.35); color: #f1f5f9; }
+.dark .lg-btn-neutral:hover { background-color: #203633; }
+.dark .lg-btn-soft { background-color: rgba(58, 147, 145, 0.16); color: #9fd8d4; }
+.dark .lg-btn-soft:hover { background-color: rgba(58, 147, 145, 0.26); color: #c4ebe8; }
+.dark .lg-btn-ghost { color: #c9d8d4; }
+.dark .lg-btn-ghost:hover { background-color: var(--dk-surface-2); color: #f3f8f7; }
+.dark .lg-badge-neutral { background-color: var(--dk-surface-2); color: #c9d8d4; --tw-ring-color: var(--dk-border); }
+.dark .lg-badge-brand { background-color: rgba(58, 147, 145, 0.16); color: #9fd8d4; --tw-ring-color: rgba(58, 147, 145, 0.3); }
+.dark .lg-badge-accent { background-color: rgba(77, 138, 103, 0.18); color: #a9d6ba; --tw-ring-color: rgba(77, 138, 103, 0.3); }
+.dark .lg-skeleton { background-image: linear-gradient(90deg, var(--dk-surface-2), #213634, var(--dk-surface-2)); }
+.dark ::selection { background: rgba(58, 147, 145, 0.35); color: #f3f8f7; }
 
+/* Contrôles natifs (calendrier, listes, barres de défilement) en version sombre */
+.dark .lg-app { color-scheme: dark; }
+
+/* ---- Surfaces (back-office uniquement) ---- */
+.dark .lg-app :is(.bg-white, .bg-white\/80, .bg-white\/85, .bg-white\/90, .bg-white\/95) {
+  background-color: var(--dk-surface);
+}
+.dark .lg-app :is(.bg-ink-50, .bg-ink-50\/50, .bg-ink-50\/60, .bg-ink-50\/70, .bg-ink-50\/80, .bg-ink-50\/95, .bg-ink-100, .bg-gray-50, .bg-gray-100, .bg-blue-gray-50) {
+  background-color: var(--dk-surface-2);
+}
+.dark .lg-app :is(.hover\:bg-ink-50, .hover\:bg-ink-100, .hover\:bg-gray-50, .hover\:bg-gray-100):hover {
+  background-color: #203633;
+}
+
+/* ---- Pastilles colorées : teinte translucide au lieu d'un aplat clair ---- */
+.dark .lg-app .bg-brand-50, .dark .lg-app .bg-brand-50\/60, .dark .lg-app .bg-brand-100 { background-color: rgba(58, 147, 145, 0.16); }
+.dark .lg-app .bg-accent-50, .dark .lg-app .bg-emerald-50, .dark .lg-app .bg-green-50 { background-color: rgba(77, 138, 103, 0.18); }
+.dark .lg-app .bg-sky-50, .dark .lg-app .bg-blue-50 { background-color: rgba(14, 165, 233, 0.14); }
+.dark .lg-app .bg-violet-50, .dark .lg-app .bg-purple-50 { background-color: rgba(139, 92, 246, 0.16); }
+.dark .lg-app .bg-amber-50, .dark .lg-app .bg-orange-50, .dark .lg-app .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.14); }
+.dark .lg-app .bg-rose-50, .dark .lg-app .bg-red-50, .dark .lg-app .bg-pink-50 { background-color: rgba(244, 63, 94, 0.14); }
+
+/* ---- Textes ---- */
+.dark .lg-app :is(.text-ink-950, .text-ink-900, .text-ink-800, .text-ink-700, .text-gray-900, .text-gray-800, .text-gray-700, .text-blue-gray-900, .text-blue-gray-800, .text-blue-gray-700, .text-black) {
+  color: var(--dk-text);
+}
+.dark .lg-app :is(.text-ink-600, .text-ink-500, .text-gray-600, .text-gray-500, .text-blue-gray-600, .text-blue-gray-500) {
+  color: var(--dk-muted);
+}
+.dark .lg-app :is(.text-ink-400, .text-ink-300, .text-gray-400, .text-blue-gray-400) {
+  color: var(--dk-subtle);
+}
+.dark .lg-app :is(.text-brand-600, .text-brand-700, .text-brand-800) { color: #7cc6c1; }
+.dark .lg-app :is(.text-accent-600, .text-accent-700) { color: #8fc7a5; }
+
+/* ---- Bordures / séparateurs ---- */
+.dark .lg-app :is(.border-ink-100, .border-ink-200, .border-ink-200\/80, .border-ink-200\/70, .border-ink-300, .border-gray-100, .border-gray-200, .border-blue-gray-50, .border-blue-gray-100) {
+  border-color: var(--dk-border);
+}
+.dark .lg-app :is(.divide-ink-100, .divide-ink-200, .divide-gray-100) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--dk-border);
+}
+.dark .lg-app :is(.ring-ink-100, .ring-ink-200, .ring-gray-200) { --tw-ring-color: var(--dk-border); }
+.dark .lg-app :is(.ring-brand-100, .ring-accent-100, .ring-amber-100, .ring-rose-100, .ring-sky-100, .ring-violet-100, .ring-emerald-100, .ring-red-100) {
+  --tw-ring-color: rgb(255 255 255 / 0.07);
+}
+
+/* ---- Titres : jamais foncé sur foncé ---- */
+.dark .lg-app :is(h1, h2, h3, h4, h5, h6) { color: var(--dk-text); }
+.dark .lg-app :is(h1, h2, h3, h4, h5, h6):is(.text-white) { color: #fff; }
 
 /* ==========================================================================
    BOUTIQUE 2 — MODÈLE MODERNE (premium)

@@ -16,11 +16,13 @@ import axios from 'axios';
 
 import { useState } from "react";
 import Modaleditproduit from "@/widgets/modal/modaleditproduit";
+import CarrouselMedias from "@/components/produit/CarrouselMedias";
 import {
     ArrowLeftIcon,
     ArrowTrendingUpIcon,
     CubeIcon,
     IdentificationIcon,
+    PhotoIcon,
     TagIcon,
 } from "@heroicons/react/24/outline";
 
@@ -55,7 +57,7 @@ function Ligne({ label, children, mono = false }) {
 }
 
 // Component for detailed view of HTML tab
-function HtmlTabContent({ product }) {
+function HtmlTabContent({ product, onModifie }) {
     const [toast, setToast] = useState(false);
     const handletoast = () => {
         setToast(true);
@@ -79,14 +81,25 @@ function HtmlTabContent({ product }) {
                             <p className="text-[13px] text-ink-500">Informations générales de l'article</p>
                         </div>
                     </div>
-                    <Modaleditproduit ProductId={product.id} handletoast={handletoast} />
+                    <Modaleditproduit ProductId={product.id} handletoast={handletoast} onModifie={onModifie} />
                 </div>
 
-                <div className="p-5">
-                    <dl>
+                <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+                    <CarrouselMedias
+                        medias={Array.isArray(product.medias) ? product.medias : []}
+                        classeScene="aspect-square w-full rounded-xl ring-1 ring-inset ring-ink-100"
+                        fondScene="bg-ink-50"
+                        vide={
+                            <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-xl bg-ink-50 text-ink-400 ring-1 ring-inset ring-ink-100">
+                                <PhotoIcon className="h-8 w-8" />
+                                <span className="text-[12px] font-medium">Aucune photo</span>
+                            </div>
+                        }
+                    />
+                    <dl className="min-w-0">
                         <Ligne label="Nom">{product.nom}</Ligne>
                         <Ligne label="Prix">{product.prix}</Ligne>
-                        <Ligne label="Catégorie">{product.categorie_id}</Ligne>
+                        <Ligne label="Catégorie">{product.nom_categorie || product.categorie_id}</Ligne>
                         <Ligne label="Description">{product.description}</Ligne>
                     </dl>
                 </div>
@@ -218,7 +231,11 @@ export function Detail() {
                 }
             );
 
-            const product = response.data;
+            // L'API renvoie { produit, supplements, medias }
+            const { produit, supplements, medias } = response.data || {};
+            const product = produit
+                ? { ...produit, supplements, medias: Array.isArray(medias) ? medias : [] }
+                : response.data;
             setProduct(product);
             console.log(product);
 
@@ -307,7 +324,7 @@ export function Detail() {
 
                     {/* ══════════════ PANNEAU ACTIF ══════════════ */}
                     {activeTab === "html" ? (
-                        <HtmlTabContent product={product} />
+                        <HtmlTabContent product={product} onModifie={() => fetchProductDetails(id)} />
                     ) : activeTab === "stock" ? (
                         <StockTabContent product={product} />
                     ) : (

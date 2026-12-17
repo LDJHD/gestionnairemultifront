@@ -301,6 +301,7 @@ export function Produit() {
         <Modaleditproduit
           ProductId={produitEditId}
           handletoast={handletoast}
+          onModifie={rechargerProduits}
           open={modaleEditOuverte}
           onOpenChange={(o) => {
             setModaleEditOuverte(o);
